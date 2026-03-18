@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>呼吸跟练 - 4-7-8 呼吸法</title>
+    <style>
+        :root {
+            --primary-bg: #121212;
+            --accent-color: #4CAF50;
+            --inhale-color: #64B5F6;
+            --hold-color: #FFD54F;
+            --exhale-color: #81C784;
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e1e 0%, #121212 100%);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            justify-content: space-around;
+        }
+
+        .header {
+            margin-top: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin: 0 0 5px 0;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #888;
+            margin: 0;
+        }
+
+        .circle-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phase-name {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            height: 2rem;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .circle-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 280px;
+            height: 280px;
+        }
+
+        .circle-outer {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s ease-in-out;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.05);
+        }
+
+        .circle-inner {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--inhale-color);
+            transition: transform 4s linear, background-color 0.5s ease;
+            box-shadow: 0 0 30px rgba(100, 181, 246, 0.3);
+        }
+
+        /* 呼吸状态类 */
+        .inhale .circle-inner {
+            transform: scale(2.2);
+            background-color: var(--inhale-color);
+            box-shadow: 0 0 40px rgba(100, 181, 246, 0.5);
+        }
+
+        .hold .circle-inner {
+            transform: scale(2.2);
+            background-color: var(--hold-color);
+            box-shadow: 0 0 40px rgba(255, 213, 79, 0.5);
+        }
+
+        .exhale .circle-inner {
+            transform: scale(1);
+            background-color: var(--exhale-color);
+            box-shadow: 0 0 40px rgba(129, 199, 132, 0.5);
+        }
+
+        .timer-text {
+            position: absolute;
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .status-section {
+            width: 100%;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--accent-color);
+            transition: width 0.5s ease;
+        }
+
+        .total-timer {
+            font-size: 1rem;
+            color: #bbb;
+            margin-bottom: 15px;
+        }
+
+        .phase-hint {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.05);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-inhale { background: var(--inhale-color); }
+        .dot-hold { background: var(--hold-color); }
+        .dot-exhale { background: var(--exhale-color); }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--accent-color);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+
+        button.stop {
+            background: #f44336;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .instructions {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+            padding: 0 20px;
+            margin-bottom: 10px;
+        }
+
+        /* 移动端小屏幕适配 */
+        @media (max-height: 600px) {
+            h1 { font-size: 1.5rem; }
+            .circle-container { width: 220px; height: 220px; }
+            .circle-outer { width: 110px; height: 110px; }
+            .circle-inner { width: 80px; height: 80px; }
+            .timer-text { font-size: 2.5rem; }
+            .phase-name { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>呼吸跟练</h1>
+            <p class="subtitle">4-7-8 呼吸法</p>
+        </div>
+
+        <div class="circle-section">
+            <div class="phase-name" id="phase-name">准备开始</div>
+            <div class="circle-container" id="circle-container">
+                <div class="circle-outer">
+                    <div class="circle-inner"></div>
+                </div>
+                <div class="timer-text" id="phase-timer">0</div>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="total-timer" id="total-timer">完成进度: 0/10 组</div>
+
+            <div class="phase-hint">
+                <div class="hint-item"><span class="dot dot-inhale"></span> 吸气 4s</div>
+                <div class="hint-item"><span class="dot dot-hold"></span> 憋气 7s</div>
+                <div class="hint-item"><span class="dot dot-exhale"></span> 呼气 8s</div>
+            </div>
+
+            <div class="controls">
+                <button id="start-btn">开始练习</button>
+                <button id="stop-btn" class="stop hidden">停止</button>
+            </div>
+
+            <div class="instructions" id="instructions">
+                找一个舒适的姿势。点击按钮开始，按照视觉引导呼吸。
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const phaseName = document.getElementById('phase-name');
+        const phaseTimer = document.getElementById('phase-timer');
+        const totalTimerDisplay = document.getElementById('total-timer');
+        const progressBar = document.getElementById('progress-bar');
+        const circleContainer = document.getElementById('circle-container');
+        const instructions = document.getElementById('instructions');
+
+        let currentSet = 0;
+        const totalSets = 10;
+        let intervalId = null;
+        let currentPhase = 'inhale';
+        let phaseSecondsRemaining = 0;
+        let wakeLock = null;
+
+        const phases = {
+            inhale: { name: '吸气...', duration: 4, className: 'inhale', color: '#64B5F6', freq: 440 },
+            hold: { name: '憋气...', duration: 7, className: 'hold', color: '#FFD54F', freq: 330 },
+            exhale: { name: '呼气...', duration: 8, className: 'exhale', color: '#81C784', freq: 220 }
+        };
+
+        let audioCtx = null;
+
+        function playSound(frequency) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // 尝试请求屏幕常亮
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.log(`${err.name}, ${err.message}`);
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock !== null) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
+
+        function updateUI() {
+            totalTimerDisplay.textContent = `完成进度: ${currentSet}/${totalSets} 组`;
+            const progress = (currentSet / totalSets) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function switchPhase() {
+            if (currentPhase === 'inhale') {
+                currentPhase = 'hold';
+            } else if (currentPhase === 'hold') {
+                currentPhase = 'exhale';
+            } else {
+                currentPhase = 'inhale';
+                currentSet++;
+                
+                if (currentSet > totalSets) {
+                    stopBreathing(true);
+                    return;
+                }
+                updateUI();
+            }
+
+            const phase = phases[currentPhase];
+            phaseName.textContent = phase.name;
+            phaseName.style.color = phase.color;
+            phaseSecondsRemaining = phase.duration;
+            phaseTimer.textContent = phaseSecondsRemaining;
+
+            const innerCircle = document.querySelector('.circle-inner');
+            innerCircle.style.transition = `transform ${phase.duration}s linear, background-color 0.5s ease`;
+
+            circleContainer.classList.remove('inhale', 'hold', 'exhale');
+            circleContainer.classList.add(phase.className);
+            
+            // 音频提示
+            playSound(phase.freq);
+
+            // 手机振动反馈 (如果支持)
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        function startBreathing() {
+            // 移动端交互后请求常亮
+            requestWakeLock();
+
+            startBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+            instructions.classList.add('hidden');
+
+            currentSet = 0;
+            currentPhase = 'exhale'; 
+            switchPhase();
+            updateUI();
+
+            intervalId = setInterval(() => {
+                phaseSecondsRemaining--;
+                
+                if (phaseSecondsRemaining <= 0) {
+                    switchPhase();
+                } else {
+                    phaseTimer.textContent = phaseSecondsRemaining;
+                }
+            }, 1000);
+        }
+
+        function stopBreathing(completed = false) {
+            clearInterval(intervalId);
+            intervalId = null;
+            releaseWakeLock();
+
+            startBtn.classList.remove('hidden');
+            stopBtn.classList.add('hidden');
+            instructions.classList.remove('hidden');
+
+            if (completed) {
+                phaseName.textContent = '练习完成！';
+                phaseName.style.color = 'var(--accent-color)';
+                currentSet = totalSets;
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            } else {
+                phaseName.textContent = '准备开始';
+                phaseName.style.color = 'white';
+                currentSet = 0;
+            }
+            
+            phaseTimer.textContent = '0';
+            circleContainer.classList.remove('inhale', 'hold', 'exhale');
+            updateUI();
+        }
+
+        startBtn.addEventListener('click', startBreathing);
+        stopBtn.addEventListener('click', () => stopBreathing(false));
+
+        // 监听页面可见性，如果回到页面重新请求常亮
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                requestWakeLock();
+            }
+        });
+    </script>
+</body>
+</html>
